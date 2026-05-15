@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>110 Qadam - Master Portal</title>
+    <style>
+        :root {
+            --primary: #3b82f6; --dark-bg: #0f172a; --card-bg: #1e293b;
+            --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+            --text-main: #f1f5f9; --text-light: #94a3b8;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+        body { 
+            font-family: 'Segoe UI', system-ui, sans-serif; 
+            background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%); 
+            margin: 0; padding: 10px; color: var(--text-main); min-height: 100vh;
+        }
+
+        .container { max-width: 1000px; margin: 20px auto; }
+        .glass-card { 
+            background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px);
+            border-radius: 24px; padding: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); 
+            border: 1px solid rgba(255,255,255,0.1); 
+        }
+
+        .header { text-align: center; margin-bottom: 30px; }
+        .main-logo { max-width: 220px; height: auto; margin-bottom: 10px; cursor: pointer; }
+        
+        .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 50px; background: rgba(255,255,255,0.05); font-size: 12px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+        .dot.online { background: var(--success); box-shadow: 0 0 10px var(--success); }
+
+        .nav-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+        .nav-card { 
+            padding: 35px 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer; 
+            display: flex; flex-direction: column; align-items: center; text-align: center; background: rgba(255,255,255,0.03); 
+        }
+        .nav-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-5px); border-color: var(--primary); }
+
+        .section { display: none; }
+        .active { display: block; }
+
+        input, select { 
+            padding: 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); 
+            width: 100%; background: rgba(15, 23, 42, 0.5); color: white; margin-bottom: 15px; outline: none;
+        }
+        .btn-action { 
+            width: 100%; max-width: 400px; padding: 16px; border-radius: 12px; border: none; 
+            background: var(--primary); color: white; font-weight: 800; cursor: pointer;
+        }
+
+        .scroll-area { max-height: 500px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: #334155; color: white; padding: 15px; text-align: left; position: sticky; top: 0; z-index: 10; }
+        td { padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(30, 41, 59, 0.4); font-size: 14px; }
+
+        .grid-scroll { max-height: 400px; overflow-y: auto; padding: 10px; background: rgba(15, 23, 42, 0.6); border-radius: 12px; margin-top: 15px; }
+        .quiz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+        .tile { padding: 10px 5px; background: rgba(255,255,255,0.03); border-radius: 8px; border-left: 5px solid #475569; font-size: 11px; text-align: center; }
+        .c-ok { border-left-color: var(--success); color: #6ee7b7; }
+        .c-no { border-left-color: var(--danger); color: #fca5a5; }
+        .c-ex { border-left-color: var(--primary); color: #93c5fd; }
+
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; backdrop-filter: blur(8px); }
+        .modal-content { background: var(--card-bg); width: 95%; max-width: 850px; margin: 30px auto; border-radius: 20px; padding: 25px; overflow-y: auto; color: white; border: 1px solid rgba(255,255,255,0.1); }
+        
+        .stat-item { flex: 1; min-width: 120px; padding: 15px; border-radius: 15px; text-align: center; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="glass-card">
+        <div class="header">
+            <div onclick="location.reload()">
+                <img src="https://antours.org/wp-content/uploads/2026/01/logo-scaled-e1769340129544-959x1024.png" alt="110 Qadam" class="main-logo" onerror="this.src='https://via.placeholder.com/200x60/1e293b/ffffff?text=110+Qadam'">
+            </div>
+            <h1 style="margin:0; color: white;">110 Qadam Portal</h1>
+            <div class="status-pill">
+                <div id="statusDot" class="dot"></div>
+                <span id="statusTxt">Connecting...</span>
+            </div>
+        </div>
+        <pre id="debugInfo" style="display:none; margin-bottom:12px; padding:12px; border-radius:8px; background: rgba(255,255,255,0.04); color:#fff; white-space:pre-wrap; font-size:13px;"></pre>
+
+        <div id="start" class="section active">
+            <div class="nav-grid">
+                <div class="nav-card" onclick="showSection('adminAuth')"><h3>ADMIN PANEL</h3><p>Manage Database</p></div>
+                <div class="nav-card" onclick="showSection('userSearch')"><h3>PARTICIPANT AREA</h3><p>Check My Result</p></div>
+            </div>
+        </div>
+
+        <div id="adminAuth" class="section">
+            <div style="max-width:400px; margin:0 auto; text-align:center;">
+                <h3>Enter Admin Password</h3>
+                <input type="password" id="adminPass" placeholder="Password">
+                <button class="btn-action" onclick="doLogin()">LOGIN</button>
+                <span onclick="showSection('start')" style="display:block; margin-top:20px; cursor:pointer;">← Back</span>
+            </div>
+        </div>
+
+        <div id="adminDash" class="section">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                <h2 style="margin:0">Full Records</h2>
+                <button onclick="fetchAPI()" style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; background:none; color:white; cursor:pointer;">🔄 Sync</button>
+            </div>
+            <div style="display:grid; grid-template-columns: 2fr 1fr; gap:10px; margin-bottom:15px;">
+                <input type="text" id="admSearch" placeholder="Search..." oninput="renderTable()" style="margin:0">
+                <select id="admSort" onchange="renderTable()" style="margin:0">
+                    <option value="none">Sort By</option>
+                    <option value="high">High %</option>
+                    <option value="name">A-Z</option>
+                </select>
+            </div>
+            <div class="scroll-area">
+                <table>
+                    <thead><tr><th>Name</th><th>Passport</th><th>Score</th><th>%</th></tr></thead>
+                    <tbody id="admTbody"></tbody>
+                </table>
+            </div>
+            <span onclick="showSection('start')" style="display:block; margin-top:20px; cursor:pointer;">Logout</span>
+        </div>
+
+        <div id="userSearch" class="section">
+            <div style="max-width:400px; margin:0 auto; text-align:center;">
+                <h3>Check Performance</h3>
+                <input type="text" id="uEmail" placeholder="Enter Email">
+                <button class="btn-action" onclick="searchMe()">FETCH RESULT</button>
+                <span onclick="showSection('start')" style="display:block; margin-top:20px; cursor:pointer;">← Back</span>
+            </div>
+                <div id="userRes" style="display:none; margin-top:30px; border-top:1px solid rgba(255,255,255,0.1); padding-top:20px;">
+                    <h2 id="resName" style="margin:0; color:var(--primary)"></h2>
+                    <!-- Centered stats: Score | Right/Wrong/Missing | Percentage -->
+                    <div style="display:flex; gap:14px; margin:18px 0; justify-content:center; align-items:stretch;">
+                        <div id="sOk" class="stat-item" style="background:var(--success); min-width:220px; display:flex; flex-direction:column; justify-content:center;">
+                            <div style="font-size:14px; opacity:0.9;">Score</div>
+                            <div style="font-size:20px; margin-top:6px;" id="sOkVal">0/102</div>
+                        </div>
+
+                        <div class="stat-item" style="background:rgba(255,255,255,0.03); color:var(--text-main); min-width:240px; display:flex; flex-direction:column; justify-content:center; padding:12px;">
+                            <div style="display:flex; gap:8px; flex-direction:column;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); padding:8px 10px; border-radius:8px;">
+                                    <span style="color:var(--success); font-weight:700;">Right</span><strong id="uRight">0</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); padding:8px 10px; border-radius:8px;">
+                                    <span style="color:var(--danger); font-weight:700;">Wrong</span><strong id="uWrong">0</strong>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.02); padding:8px 10px; border-radius:8px;">
+                                    <span style="color:#94a3b8; font-weight:700;">Missing</span><strong id="uMissing">0</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sPc" class="stat-item" style="background:var(--primary); min-width:220px; display:flex; flex-direction:column; justify-content:center;">
+                            <div style="font-size:14px; opacity:0.9;">Result</div>
+                            <div style="font-size:20px; margin-top:6px;" id="sPcVal">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="grid-scroll"><div id="resGrid" class="quiz-grid"></div></div>
+                </div>
+        </div>
+    </div>
+</div>
+
+<div id="modal" class="modal"><div class="modal-content">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 id="mName" style="margin:0; color:var(--primary)"></h2>
+        <span style="font-size:35px; cursor:pointer;" onclick="closeModal()">&times;</span>
+    </div><div id="mGrid" class="quiz-grid" style="margin-top:20px;"></div>
+</div></div>
+
+<script>
+    const API_URL = "https://sheetdb.io/api/v1/731mxxlo2qnim";
+    const EXEMPT_DAYS = [1, 2, 3, 4, 5, 6, 64, 89];
+    let masterDB = [];
+
+    window.addEventListener('DOMContentLoaded', fetchAPI);
+
+    function showDebug(msg) {
+        const d = document.getElementById('debugInfo');
+        d.style.display = 'block';
+        d.textContent = typeof msg === 'string' ? msg : JSON.stringify(msg, null, 2);
+    }
+
+    async function fetchAPI() {
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusTxt');
+        try {
+            const response = await fetch(API_URL, { cache: 'no-store' });
+            if(!response.ok) {
+                const txtBody = await response.text().catch(()=>'');
+                console.error('API fetch failed', response.status, response.statusText, txtBody);
+                txt.innerText = `API Error: ${response.status} ${response.statusText}`;
+                dot.style.background = 'red';
+                showDebug(txtBody || `${response.status} ${response.statusText}`);
+                return;
+            }
+            const raw = await response.text();
+            let data;
+            try { data = JSON.parse(raw); } catch(err) {
+                console.error('Invalid JSON from API', err, raw);
+                txt.innerText = 'API Error: Invalid JSON';
+                dot.style.background = 'red';
+                showDebug(raw);
+                return;
+            }
+
+            let participants = {};
+            data.forEach(row => {
+                const find = (keys) => {
+                    const key = Object.keys(row).find(k => keys.includes(k.toLowerCase().trim()));
+                    return key ? row[key] : "";
+                };
+
+                const email = find(['email', 'email address']).toLowerCase().trim();
+                const name = find(['full name', 'name']);
+                const passport = find(['passport no.', 'passport']);
+                const score = find(['score', 'marks']);
+                const day = find(['day']);
+
+                if(!email) return;
+                if(!participants[email]) participants[email] = { name, passport, email, scores: {} };
+                
+                let dayNum = parseInt(day.toString().replace(/[^0-9]/g, '')) || 0;
+                let isCorrect = score.toString().includes("1/1") || score.toString().startsWith("1");
+                if(dayNum > 0) participants[email].scores[dayNum] = isCorrect;
+            });
+
+            masterDB = Object.values(participants).map(p => {
+                let ok = 0, wrong = 0, missing = 0;
+                for(let i=1; i<=110; i++) {
+                    if(EXEMPT_DAYS.includes(i)) continue;
+                    if(p.scores[i] === true) ok++;
+                    else if(p.scores[i] === false) wrong++;
+                    else missing++;
+                }
+                p.totalCorrect = ok;
+                p.wrongCount = wrong;
+                p.missingCount = missing;
+                p.percentage = ((ok/102)*100).toFixed(2);
+                return p;
+            });
+
+            dot.className = "dot online";
+            txt.innerText = "Connected: " + masterDB.length + " Records";
+            // hide debug area when successful
+            const dbg = document.getElementById('debugInfo'); if(dbg) dbg.style.display='none';
+        } catch (e) {
+            console.error('Fetch exception', e);
+            txt.innerText = "API Error";
+            dot.style.background = "red";
+            showDebug(e && e.stack ? e.stack : String(e));
+        }
+    }
+
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'adminDash') renderTable();
+    }
+
+    function doLogin() {
+        if(document.getElementById('adminPass').value === "786njf123") showSection('adminDash');
+        else alert("Wrong password");
+    }
+
+    function renderTable() {
+        const q = document.getElementById('admSearch').value.toLowerCase();
+        const s = document.getElementById('admSort').value;
+        let filtered = masterDB.filter(p => p.name.toLowerCase().includes(q) || p.email.includes(q));
+        if(s === "high") filtered.sort((a,b) => b.percentage - a.percentage);
+        if(s === "name") filtered.sort((a,b) => a.name.localeCompare(b.name));
+        
+        document.getElementById('admTbody').innerHTML = filtered.map(p => `
+            <tr onclick="openModal('${p.email}')">
+                <td><b>${p.name}</b></td><td>${p.passport || '---'}</td>
+                <td>${p.totalCorrect}/102</td><td style="color:var(--primary); font-weight:bold;">${p.percentage}%</td>
+            </tr>
+        `).join('');
+    }
+
+    function searchMe() {
+        const mail = document.getElementById('uEmail').value.toLowerCase().trim();
+        const p = masterDB.find(x => x.email === mail);
+        if(!p) return alert("Email not found");
+        document.getElementById('resName').innerText = p.name;
+        document.getElementById('sOkVal').innerText = p.totalCorrect + "/102";
+        document.getElementById('sPcVal').innerText = p.percentage + "%";
+        document.getElementById('uRight').innerText = p.totalCorrect || 0;
+        document.getElementById('uWrong').innerText = p.wrongCount || 0;
+        document.getElementById('uMissing').innerText = p.missingCount || 0;
+        document.getElementById('resGrid').innerHTML = buildGrid(p);
+        document.getElementById('userRes').style.display = "block";
+    }
+
+    function buildGrid(p) {
+        let h = "";
+        for(let i=1; i<=110; i++) {
+            let res = p.scores[i], lbl = "Missing", cls = "";
+            if(EXEMPT_DAYS.includes(i)) { lbl="Exempt"; cls="c-ex"; }
+            else if(res === true) { lbl="Correct"; cls="c-ok"; }
+            else if(res === false) { lbl="Wrong"; cls="c-no"; }
+            h += `<div class="tile ${cls}">Day ${i}<b>${lbl}</b></div>`;
+        }
+        return h;
+    }
+
+    function openModal(email) {
+        const p = masterDB.find(x => x.email === email);
+        document.getElementById('mName').innerText = p.name;
+        document.getElementById('mGrid').innerHTML = buildGrid(p);
+        document.getElementById('modal').style.display = "block";
+    }
+    function closeModal() { document.getElementById('modal').style.display = "none"; }
+</script>
+</body>
+</html>
